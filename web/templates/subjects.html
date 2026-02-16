@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Админка школы — Предметы</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <h1>Предметы</h1>
+      <nav class="nav">
+        <a class="navlink" href="{{ url_for('teachers_page') }}">Учителя</a>
+        <a class="navlink active" href="{{ url_for('subjects_page') }}">Предметы</a>
+      </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, msg in messages %}
+            <div class="flash {{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="grid">
+      <div class="card">
+        <h2>Список</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Название</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in subjects %}
+              <tr>
+                <td>{{ s['id'] }}</td>
+                <td>{{ s['name'] }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        {% if subjects|length == 0 %}
+          <p class="muted">Пока нет предметов.</p>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h2>Добавить предмет</h2>
+        <form method="post" action="{{ url_for('subjects_create') }}" class="form">
+          <label>
+            <span>Название</span>
+            <input type="text" name="name" placeholder="Напр.: Математика" required>
+          </label>
+          <button class="btn" type="submit">Создать</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

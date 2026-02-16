@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Админка школы — Учителя</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <h1>Учителя</h1>
+      <nav class="nav">
+        <a class="navlink active" href="{{ url_for('teachers_page') }}">Учителя</a>
+        <a class="navlink" href="{{ url_for('subjects_page') }}">Предметы</a>
+      </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap">
+          {% for category, msg in messages %}
+            <div class="flash {{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>ФИО</th>
+            <th>tg_id</th>
+            <th>Статус</th>
+            <th>Предметы</th>
+            <th>Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in teachers %}
+            {% set tid = t['teacher_id'] %}
+            <tr>
+              <td>{{ tid }}</td>
+              <td>{{ t['full_name'] }}</td>
+              <td class="mono">{{ t['tg_id'] }}</td>
+              <td>
+                {% if t['approved'] == 1 %}
+                  <span class="badge ok">Подтверждён</span>
+                {% else %}
+                  <span class="badge warn">Ожидает</span>
+                {% endif %}
+              </td>
+              <td>
+                {% set subs = teacher_subjects_map.get(tid, []) %}
+                {% if subs and subs|length > 0 %}
+                  <div class="chips">
+                    {% for s in subs %}
+                      <span class="chip">{{ s }}</span>
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  <span class="muted">—</span>
+                {% endif %}
+              </td>
+              <td class="actions">
+                {% if t['approved'] == 0 %}
+                  <form method="post" action="{{ url_for('approve_teacher', teacher_id=tid) }}">
+                    <button class="btn" type="submit">Подтвердить</button>
+                  </form>
+                {% else %}
+                  <span class="muted">—</span>
+                {% endif %}
+
+                <a class="btn secondary" href="{{ url_for('assign_subjects_page', teacher_id=tid) }}">
+                  Назначить предметы
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if teachers|length == 0 %}
+        <p class="muted">Пока нет учителей.</p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

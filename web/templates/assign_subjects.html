@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Назначение предметов</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <h1>Назначение предметов</h1>
+      <nav class="nav">
+        <a class="navlink active" href="{{ url_for('teachers_page') }}">Учителя</a>
+        <a class="navlink" href="{{ url_for('subjects_page') }}">Предметы</a>
+      </nav>
+    </header>
+
+    <div class="card">
+      <h2>Учитель: {{ teacher['full_name'] }}</h2>
+      <p class="muted">Отметьте предметы и сохраните.</p>
+
+      <form method="post" action="{{ url_for('assign_subjects_save', teacher_id=teacher['id']) }}" class="form">
+        <div class="checkbox-grid">
+          {% for s in subjects %}
+            <label class="check">
+              <input
+                type="checkbox"
+                name="subject_ids"
+                value="{{ s['id'] }}"
+                {% if s['id'] in assigned_ids %}checked{% endif %}
+              >
+              <span>{{ s['name'] }}</span>
+            </label>
+          {% endfor %}
+        </div>
+
+        {% if subjects|length == 0 %}
+          <p class="muted">Сначала создайте предметы на вкладке «Предметы».</p>
+        {% endif %}
+
+        <div class="row">
+          <button class="btn" type="submit">Сохранить</button>
+          <a class="btn secondary" href="{{ url_for('teachers_page') }}">Назад</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
+
